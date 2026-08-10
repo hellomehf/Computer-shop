@@ -8,11 +8,11 @@ use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Support\ImageStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -100,7 +100,7 @@ class ProductController extends Controller
     public function destroy(Product $product): JsonResponse
     {
         try {
-            $this->deleteStoredImage($product);
+            ImageStorage::deleteStoredImage($product->image);
             $product->delete();
 
             return response()->json(['message' => 'Product deleted.']);
@@ -121,11 +121,11 @@ class ProductController extends Controller
         $file = $request->file('image');
 
         $name = $product->slug.'-'.Str::random(6).'.'.$file->getClientOriginalExtension();
-        $path = $file->storeAs('products', $name, 'public');
+        $url = ImageStorage::storeProductImage($file, $name);
 
         $image = ProductImage::create([
             'product_id' => $product->id,
-            'url' => asset('storage/'.$path),
+            'url' => $url,
             'sort_order' => $product->images()->count(),
         ]);
 
@@ -160,7 +160,7 @@ class ProductController extends Controller
     private function syncImage(Product $product, Request $request): void
     {
         if ($request->boolean('remove_image')) {
-            $this->deleteStoredImage($product);
+            ImageStorage::deleteStoredImage($product->image);
             $product->forceFill(['image' => null])->save();
 
             return;
@@ -170,17 +170,10 @@ class ProductController extends Controller
             /** @var UploadedFile $file */
             $file = $request->file('image');
             $name = $product->slug.'-'.Str::random(6).'.'.$file->getClientOriginalExtension();
-            $path = $file->storeAs('products', $name, 'public');
+            $url = ImageStorage::storeProductImage($file, $name);
 
-            $this->deleteStoredImage($product);
-            $product->forceFill(['image' => $path])->save();
-        }
-    }
-
-    private function deleteStoredImage(Product $product): void
-    {
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
+            ImageStorage::deleteStoredImage($product->image);
+            $product->forceFill(['image' => $url])->save();
         }
     }
 }

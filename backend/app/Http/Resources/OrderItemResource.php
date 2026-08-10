@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +18,7 @@ class OrderItemResource extends JsonResource
             'quantity' => $this->quantity,
             'line_total' => round($this->quantity * (float) $this->unit_price, 2),
             'thumbnail_icon' => $this->thumbnail_icon,
-            'image' => $this->image ? asset('storage/'.$this->image) : null,
+            'image' => ImageStorage::normalizeImageUrl($this->image),
             'category_name' => $this->category_name,
         ];
     }

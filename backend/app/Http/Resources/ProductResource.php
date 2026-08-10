@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,7 +23,7 @@ class ProductResource extends JsonResource
             'in_stock' => $this->stock_quantity > 0,
             'low_stock' => $this->hasLowStock(),
             'thumbnail_icon' => $this->thumbnail_icon,
-            'image' => $this->image ? asset('storage/'.$this->image) : null,
+            'image' => ImageStorage::normalizeImageUrl($this->image),
             'badge' => $this->badge,
             'rating_avg' => (float) $this->rating_avg,
             'rating_count' => $this->rating_count,
