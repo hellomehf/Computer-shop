@@ -3,18 +3,14 @@ FROM composer:2.7 AS composer-stage
 
 WORKDIR /app
 
-COPY composer.json composer.lock ./
+COPY . .
 
 RUN composer install \
     --no-dev \
+    --optimize-autoloader \
     --no-scripts \
-    --no-autoloader \
     --ignore-platform-reqs \
     --prefer-dist
-
-COPY . .
-
-RUN composer dump-autoload --optimize --no-dev
 
 # ─── Stage 2: Production image ────────────────────────────────────────────────
 FROM php:8.3-fpm-alpine
