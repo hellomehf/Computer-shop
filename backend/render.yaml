@@ -1,17 +1,11 @@
 services:
   - type: web
     name: pixeltech-api
-    env: php
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
     plan: free
-    region: singapore  # Choose the region closest to your users
-    buildCommand: >
-      composer install --no-dev --optimize-autoloader &&
-      php artisan config:cache &&
-      php artisan route:cache &&
-      php artisan view:cache &&
-      php artisan storage:link &&
-      php artisan migrate --force
-    startCommand: php -S 0.0.0.0:$PORT -t public
+    region: singapore
     envVars:
       - key: APP_NAME
         value: PixelTech
@@ -26,7 +20,7 @@ services:
           type: web
           name: pixeltech-api
           property: host
-      # Set FRONTEND_URL to your Vercel URL in the Render dashboard
+      # After deploying to Vercel, uncomment and set your Vercel URL:
       # - key: FRONTEND_URL
       #   value: https://your-app.vercel.app
       - key: DB_CONNECTION
@@ -53,4 +47,4 @@ services:
 databases:
   - name: pixeltech-db
     plan: free
-    region: singapore  # Should match your web service region
+    region: singapore
