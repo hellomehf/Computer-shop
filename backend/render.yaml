@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: pixeltech-api
+    env: php
+    plan: free
+    region: singapore  # Choose the region closest to your users
+    buildCommand: >
+      composer install --no-dev --optimize-autoloader &&
+      php artisan config:cache &&
+      php artisan route:cache &&
+      php artisan view:cache &&
+      php artisan storage:link &&
+      php artisan migrate --force
+    startCommand: php -S 0.0.0.0:$PORT -t public
+    envVars:
+      - key: APP_NAME
+        value: PixelTech
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        fromService:
+          type: web
+          name: pixeltech-api
+          property: host
+      # Set FRONTEND_URL to your Vercel URL in the Render dashboard
+      # - key: FRONTEND_URL
+      #   value: https://your-app.vercel.app
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: pixeltech-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: true
+      - key: SESSION_SAME_SITE
+        value: none
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: error
+
+databases:
+  - name: pixeltech-db
+    plan: free
+    region: singapore  # Should match your web service region

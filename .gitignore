@@ -1,0 +1,7 @@
+# Root level gitignore
+composer.zip
+vendor/
+
+# OS files
+.DS_Store
+Thumbs.db
