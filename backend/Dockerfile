@@ -50,7 +50,8 @@ RUN echo "[www]" > /usr/local/etc/php-fpm.d/zz-socket.conf \
     && echo "listen = /var/run/php-fpm.sock" >> /usr/local/etc/php-fpm.d/zz-socket.conf \
     && echo "listen.owner = www-data" >> /usr/local/etc/php-fpm.d/zz-socket.conf \
     && echo "listen.group = www-data" >> /usr/local/etc/php-fpm.d/zz-socket.conf \
-    && echo "listen.mode = 0660" >> /usr/local/etc/php-fpm.d/zz-socket.conf
+    && echo "listen.mode = 0660" >> /usr/local/etc/php-fpm.d/zz-socket.conf \
+    && echo "clear_env = no" >> /usr/local/etc/php-fpm.d/zz-socket.conf
 
 # Copy nginx config
 COPY docker/nginx.conf /etc/nginx/nginx.conf
